@@ -13,5 +13,23 @@ conn = psycopg.connect(
 
 
 # BEGIN (write your solution here)
+def get_order_sum(conn, month):
+    with conn.cursor(row_factory=dict_row) as cur:
+        cur.execute(
+            """
+            SELECT c.customer_name AS name, SUM(o.total_amount) AS total
+            FROM customers c
+            JOIN orders o ON o.customer_id = c.customer_id
+            WHERE EXTRACT(MONTH FROM o.order_date) = %s
+            GROUP BY c.customer_name
+            ORDER BY c.customer_name
+            """,
+            (month,),
+        )
+        rows = cur.fetchall()
 
+    return "\n".join(
+        f"Покупатель {row['name']} совершил покупок на сумму {row['total']}"
+        for row in rows
+    )
 # END
